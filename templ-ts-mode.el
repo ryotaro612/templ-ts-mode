@@ -294,7 +294,9 @@
     (error "Tree-sitter for Templ isn't available"))
 
   (treesit-parser-create 'javascript)
-  (treesit-parser-create 'templ)
+  ;; Set the primary parser here: Emacs 31 cannot guess it from range
+  ;; settings that use a function instead of a query.
+  (setq-local treesit-primary-parser (treesit-parser-create 'templ))
 
   ;; Comments.
   (setq-local comment-start "// "
