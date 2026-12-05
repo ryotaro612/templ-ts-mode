@@ -29,7 +29,9 @@
 
 ;; This package provides syntax highlighting and indentation for Templ
 ;; files.  To use the `templ-ts-mode` major mode, the Templ and
-;; Javascript tree-sitter grammars must be installed.  For more
+;; Javascript tree-sitter grammars must be installed; on Emacs 31 the
+;; mode installs Javascript and jsdoc as `treesit-auto-install-grammar'
+;; says, and offers to install Templ.  For more
 ;; information about Templ's syntax and use, visit the Templ website
 ;; at <https://templ.guide>.
 ;;
@@ -270,6 +272,14 @@
   "Setup for `templ-ts-mode`."
   (unless (treesit-available-p)
     (error "Tree-sitter is not available"))
+
+  ;; Script blocks reuse js.el's rules, which on Emacs 31 also need the
+  ;; jsdoc grammar.  Emacs 31 installs both as `treesit-auto-install-grammar'
+  ;; says, from the sources js.el registers; earlier versions must have
+  ;; them installed already.
+  (when (fboundp 'treesit-ensure-installed)
+    (treesit-ensure-installed 'javascript)
+    (treesit-ensure-installed 'jsdoc))
 
   (unless (treesit-language-available-p 'javascript)
     (error "Tree-sitter for Javascript isn't available"))
